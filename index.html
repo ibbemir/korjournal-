@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Körjournal</title>
+  <title>Körjournal – Ibbe Mir</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
@@ -81,7 +81,7 @@
         <div class="min-w-0">
           <h1 class="text-base font-bold leading-tight truncate">Körjournal</h1>
           <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
-            <p id="header-subtitle" class="text-xs text-slate-300 truncate">Förare: Ej angiven</p>
+            <p id="header-subtitle" class="text-xs text-slate-300 truncate">Förare: Ibbe Mir</p>
             <span id="header-reg-badge" class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold tracking-wider uppercase bg-slate-800 text-slate-400 border border-slate-700">
               Reg.nr saknas
             </span>
@@ -497,7 +497,7 @@
     <div class="flex items-start justify-between border-b-2 border-slate-800 pb-3 mb-4">
       <div>
         <h1 id="print-title" class="text-xl font-extrabold text-slate-900">Körjournal</h1>
-        <p id="print-meta" class="text-xs text-slate-600 mt-1">Förare: Ej angiven</p>
+        <p id="print-meta" class="text-xs text-slate-600 mt-1">Förare: Ibbe Mir</p>
       </div>
       <div class="text-right text-xs space-y-0.5">
         <p id="print-summary-count" class="font-semibold text-slate-700">Antal resor: 0</p>
@@ -735,7 +735,7 @@
       // Hårdkodad Google Apps Script Web App URL för automatisk molnsynk
       const DEFAULT_GAS_URL = ''; // Ange din privata synkroniseringsadress i appens inställningar efter publicering.
 
-      // Neutrala standardvärden – personuppgifter anges i appens inställningar
+      // Standardvärden för Ibbe Mir
       const DEFAULT_SETTINGS = {
         driverName: '',
         homeAddress: '',
@@ -1070,8 +1070,9 @@
                 ? Number(rawDist)
                 : (!isNaN(startOdo) && !isNaN(stopOdo) ? Math.round((stopOdo - startOdo) * 10) / 10 : 0);
 
-              const dateVal = String(r.date || r['Datum'] || '').slice(0, 10);
-              if (!dateVal) return;
+              const rawDate = r.date || r['Datum'] || '';
+              const dateVal = normalizeTripDate(rawDate) || String(rawDate).trim().slice(0, 10);
+              if (!normalizeTripDate(dateVal)) return;
 
               normalized.push({
                 id: String(r.id || ('sheet_' + dateVal + '_' + idx + '_' + stopOdo)),
@@ -1332,6 +1333,15 @@
         if (m) return m[1] + '-' + m[2].padStart(2, '0') + '-' + m[3].padStart(2, '0');
         m = raw.match(/^(\d{1,2})[./](\d{1,2})[./](\d{4})$/);
         if (m) return m[3] + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0');
+
+        // Google Apps Script kan returnera datum som t.ex. "Thu Dec 18 2026 ...".
+        // Tolka hela datumsträngen innan något kapas, annars blir datumet ogiltigt.
+        const parsed = new Date(raw);
+        if (!isNaN(parsed.getTime())) {
+          return parsed.getFullYear() + '-' +
+            String(parsed.getMonth() + 1).padStart(2, '0') + '-' +
+            String(parsed.getDate()).padStart(2, '0');
+        }
         return '';
       }
 
