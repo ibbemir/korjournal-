@@ -1,0 +1,2146 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Körjournal – Ibbe Mir</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Dölj scrollbar i horisontella snabbval */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Utskriftsstil (Skriv ut / Spara som PDF i liggande A4) */
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 12mm;
+      }
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #print-area {
+        display: block !important;
+        width: 100% !important;
+      }
+      table.print-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 9pt;
+      }
+      table.print-table th,
+      table.print-table td {
+        border: 1px solid #cbd5e1;
+        padding: 5px 6px;
+        text-align: left;
+        vertical-align: top;
+      }
+      table.print-table th {
+        background-color: #f1f5f9 !important;
+        font-weight: 700;
+        color: #0f172a;
+      }
+      table.print-table tr:nth-child(even) td {
+        background-color: #f8fafc !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 min-h-screen pb-24 selection:bg-emerald-200">
+
+  <!-- TOPPHEADER -->
+  <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md no-print">
+    <div class="max-w-xl mx-auto px-4 py-3.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base font-bold leading-tight truncate">Körjournal</h1>
+          <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
+            <p id="header-subtitle" class="text-xs text-slate-300 truncate">Förare: Ibbe Mir</p>
+            <span id="header-reg-badge" class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold tracking-wider uppercase bg-slate-800 text-slate-400 border border-slate-700">
+              Reg.nr saknas
+            </span>
+          </div>
+          <!-- Statusindikator för Google Sheets-molnsynk -->
+          <div class="flex items-center gap-1.5 mt-1">
+            <span id="header-cloud-dot" class="w-2 h-2 rounded-full bg-slate-500 shrink-0"></span>
+            <span id="header-cloud-status" class="text-[11px] font-medium text-slate-400 truncate">Ej kopplad – sparas lokalt</span>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" id="btn-open-settings"
+        class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-xs font-semibold text-slate-200 flex items-center gap-1.5 border border-slate-700 transition">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+        <span>Inställningar</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- HUVUDINNEHÅLL -->
+  <main class="max-w-xl mx-auto px-4 pt-4 space-y-5 no-print">
+
+    <!-- FLIK 1: NY / PÅGÅENDE RESA -->
+    <section id="tab-drive" class="space-y-4">
+
+      <!-- FORDONS- & REGISTRERINGSSKYLTSKORT PÅ FÖRSTA SIDAN -->
+      <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <!-- Svensk registreringsskylt-design -->
+            <div class="inline-flex items-stretch rounded-lg border-2 border-slate-800 bg-white overflow-hidden shadow-xs shrink-0 select-none">
+              <div class="bg-blue-700 text-white px-1.5 py-1 flex flex-col items-center justify-center leading-none">
+                <span class="text-[7px] text-amber-300 tracking-tighter mb-0.5">★★★</span>
+                <span class="text-[10px] font-extrabold">S</span>
+              </div>
+              <div class="px-3 py-1.5 flex items-center justify-center min-w-[92px]">
+                <span id="plate-display-text" class="text-sm font-extrabold tracking-widest uppercase text-slate-400">EJ VALT</span>
+              </div>
+            </div>
+            <div class="min-w-0">
+              <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Aktivt fordon</p>
+              <p id="plate-helper-text" class="text-xs font-medium text-slate-700 truncate">Lägg in reg.nr för körjournalen</p>
+            </div>
+          </div>
+
+          <button type="button" id="btn-toggle-quick-reg"
+            class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-xs font-bold text-slate-800 shrink-0 transition">
+            Ändra
+          </button>
+        </div>
+
+        <!-- Snabbredigering av reg.nr direkt på startsidan -->
+        <form id="quick-reg-form" class="hidden mt-3 pt-3 border-t border-slate-100 flex items-center gap-2">
+          <input type="text" id="quick-reg-input" maxlength="12" placeholder="t.ex. ABC 123"
+            class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-sm font-bold uppercase tracking-wider text-slate-900 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none" />
+          <button type="submit"
+            class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-xs font-bold shrink-0 transition">
+            Spara
+          </button>
+          <button type="button" id="btn-cancel-quick-reg"
+            class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold shrink-0 transition">
+            Avbryt
+          </button>
+        </form>
+      </div>
+
+      <!-- GOOGLE SHEETS MOLNSYNK-KORT PÅ STARTSIDAN -->
+      <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <div class="w-8 h-8 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center shrink-0">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-slate-900 truncate">Google Sheets-synk</p>
+              <p id="card-cloud-desc" class="text-[11px] text-slate-500 truncate">Klistra in din Web App URL för att spara i molnet</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" id="btn-sync-sheet"
+              class="px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 active:scale-95 text-emerald-800 border border-emerald-200 text-xs font-bold flex items-center gap-1 transition">
+              <svg id="sync-icon" xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              <span>Synka</span>
+            </button>
+            <button type="button" id="btn-toggle-cloud-url"
+              class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 text-xs font-semibold transition">
+              Länk
+            </button>
+          </div>
+        </div>
+
+        <!-- Snabbformulär för Google Apps Script Web App URL -->
+        <form id="quick-cloud-form" class="hidden pt-2.5 border-t border-slate-100 space-y-2">
+          <label for="quick-cloud-input" class="block text-[11px] font-semibold text-slate-600">Google Apps Script Web App URL</label>
+          <div class="flex items-center gap-2">
+            <input type="url" id="quick-cloud-input" placeholder="https://script.google.com/macros/s/.../exec"
+              class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs font-medium text-slate-900 focus:bg-white focus:border-emerald-500 outline-none" />
+            <button type="submit"
+              class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-xs font-bold shrink-0 transition">
+              Spara
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- VY A: STARTA NY RESA (VISAS NÄR INGEN RESA PÅGÅR) -->
+      <div id="start-trip-card" class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              Redo att köra
+            </span>
+            <h2 class="text-lg font-bold text-slate-900 mt-1.5">Starta ny resa</h2>
+          </div>
+          <button type="button" id="btn-open-manual-top"
+            class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-xs font-semibold text-slate-700 transition">
+            + Logga i efterhand
+          </button>
+        </div>
+
+        <form id="start-trip-form" class="space-y-4">
+          <!-- Typ av resa -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Typ av resa</label>
+            <div class="grid grid-cols-2 gap-2.5">
+              <button type="button" id="start-type-tjanst"
+                class="py-2.5 px-3 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-900 font-bold text-sm flex items-center justify-center gap-2 transition">
+                <span>Tjänst</span>
+              </button>
+              <button type="button" id="start-type-privat"
+                class="py-2.5 px-3 rounded-xl border-2 border-slate-200 bg-white text-slate-600 font-semibold text-sm flex items-center justify-center gap-2 transition">
+                <span>Privat</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Datum & Starttid -->
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="start-date" class="block text-xs font-semibold text-slate-600 mb-1">Datum</label>
+              <input type="date" id="start-date" required
+                class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm font-medium focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none" />
+            </div>
+            <div>
+              <label for="start-time" class="block text-xs font-semibold text-slate-600 mb-1">Starttid</label>
+              <input type="time" id="start-time" required
+                class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm font-medium focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none" />
+            </div>
+          </div>
+
+          <!-- Mätarställning vid start -->
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label for="start-odometer" class="block text-xs font-semibold text-slate-600">Mätarställning start (km)</label>
+              <span id="last-odometer-hint" class="text-[11px] font-medium text-emerald-700"></span>
+            </div>
+            <input type="number" id="start-odometer" inputmode="numeric" step="1" min="0" placeholder="t.ex. 161250" required
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-base font-bold text-slate-900 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none" />
+          </div>
+
+          <!-- Startadress + Snabbval & GPS -->
+          <div>
+            <label for="start-address" class="block text-xs font-semibold text-slate-600 mb-1">Startadress</label>
+            <input type="text" id="start-address" placeholder="Gatuadress och ort" required
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm font-medium focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none" />
+
+            <!-- Snabbvalsknappar -->
+            <div class="flex flex-wrap gap-2 mt-2">
+              <button type="button" id="btn-start-home"
+                class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-xs font-semibold text-slate-700 flex items-center gap-1.5 transition">
+                <span>Hemadress</span>
+              </button>
+              <button type="button" id="btn-start-gps"
+                class="px-3 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 active:scale-95 text-xs font-semibold text-blue-700 border border-blue-200 flex items-center gap-1.5 transition">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+                <span id="start-gps-label">Hämta GPS-adress</span>
+              </button>
+            </div>
+            <p id="start-gps-status" class="text-[11px] text-slate-500 mt-1 hidden"></p>
+          </div>
+
+          <button type="submit"
+            class="w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white font-bold text-base shadow-sm flex items-center justify-center gap-2 transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span>Starta resa</span>
+          </button>
+        </form>
+      </div>
+
+      <!-- VY B: PÅGÅENDE RESA (VISAS NÄR EN RESA ÄR STARTAD) -->
+      <div id="active-trip-card" class="hidden bg-white rounded-2xl p-5 shadow-md border-2 border-amber-400 space-y-4">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <span class="inline-flex items-center gap-1.5 text-xs font-bold text-amber-800 bg-amber-100 px-2.5 py-1 rounded-full">
+              <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+              Pågående resa
+            </span>
+            <h2 class="text-lg font-bold text-slate-900 mt-1.5">Avsluta & spara resa</h2>
+          </div>
+          <button type="button" id="btn-cancel-active"
+            class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition">
+            Avbryt resa
+          </button>
+        </div>
+
+        <!-- Sammanfattning av startvärden -->
+        <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/80 text-xs space-y-1.5">
+          <div class="flex justify-between">
+            <span class="text-slate-500">Starttid:</span>
+            <span id="active-summary-time" class="font-bold text-slate-800">-</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500">Fordon (Reg.nr):</span>
+            <span id="active-summary-reg" class="font-bold text-slate-800 uppercase">-</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500">Startmätare:</span>
+            <span id="active-summary-odo" class="font-bold text-slate-800">-</span>
+          </div>
+          <div class="flex justify-between gap-3">
+            <span class="text-slate-500 shrink-0">Startadress:</span>
+            <span id="active-summary-addr" class="font-semibold text-slate-800 text-right">-</span>
+          </div>
+        </div>
+
+        <form id="stop-trip-form" class="space-y-4">
+          <!-- Typ av resa (kan justeras innan sparning) -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Typ av resa</label>
+            <div class="grid grid-cols-2 gap-2.5">
+              <button type="button" id="stop-type-tjanst"
+                class="py-2.5 px-3 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-900 font-bold text-sm flex items-center justify-center gap-2 transition">
+                <span>Tjänst</span>
+              </button>
+              <button type="button" id="stop-type-privat"
+                class="py-2.5 px-3 rounded-xl border-2 border-slate-200 bg-white text-slate-600 font-semibold text-sm flex items-center justify-center gap-2 transition">
+                <span>Privat</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Stopptid & Slutmätare -->
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="stop-time" class="block text-xs font-semibold text-slate-600 mb-1">Stopptid</label>
+              <input type="time" id="stop-time" required
+                class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm font-medium focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none" />
+            </div>
+            <div>
+              <label for="stop-odometer" class="block text-xs font-semibold text-slate-600 mb-1">Mätare slut (km)</label>
+              <input type="number" id="stop-odometer" inputmode="numeric" step="1" min="0" placeholder="Slutställning" required
+                class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-base font-bold text-slate-900 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none" />
+            </div>
+          </div>
+
+          <!-- Live-förhandsvisning av körd sträcka -->
+          <div id="live-distance-box" class="rounded-xl px-3.5 py-2.5 bg-emerald-50 border border-emerald-200 flex items-center justify-between">
+            <span class="text-xs font-semibold text-emerald-900">Beräknad körsträcka:</span>
+            <span id="live-distance-value" class="text-sm font-extrabold text-emerald-700">0 km</span>
+          </div>
+
+          <!-- Slutadress + Snabbval & GPS -->
+          <div>
+            <label for="stop-address" class="block text-xs font-semibold text-slate-600 mb-1">Slutadress</label>
+            <input type="text" id="stop-address" placeholder="Gatuadress och ort" required
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm font-medium focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none" />
+
+            <div class="flex flex-wrap gap-2 mt-2">
+              <button type="button" id="btn-stop-home"
+                class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-xs font-semibold text-slate-700 flex items-center gap-1.5 transition">
+                <span>Hemadress</span>
+              </button>
+              <button type="button" id="btn-stop-gps"
+                class="px-3 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 active:scale-95 text-xs font-semibold text-blue-700 border border-blue-200 flex items-center gap-1.5 transition">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+                <span id="stop-gps-label">Hämta GPS-adress</span>
+              </button>
+            </div>
+            <p id="stop-gps-status" class="text-[11px] text-slate-500 mt-1 hidden"></p>
+          </div>
+
+          <!-- Syfte / besökt kund eller person -->
+          <div>
+            <label for="stop-purpose" class="block text-xs font-semibold text-slate-600 mb-1">Syfte / besökt kund eller person</label>
+            <input type="text" id="stop-purpose" placeholder="t.ex. Kundbesök AB / Privat ärende" required
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm font-medium focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none" />
+          </div>
+
+          <button type="submit"
+            class="w-full py-3.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-bold text-base shadow-sm flex items-center justify-center gap-2 transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+            <span>Avsluta & spara resa</span>
+          </button>
+        </form>
+      </div>
+
+      <!-- SENASTE RESOR (SNABBÖVERSIKT PÅ STARTSIDAN) -->
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between px-1">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Senaste sparade resor</h3>
+          <button type="button" id="btn-goto-history" class="text-xs font-semibold text-emerald-700 hover:underline">
+            Visa alla & månadsfilter →
+          </button>
+        </div>
+        <div id="recent-trips-list" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- FLIK 2: RESOR & STATISTIK (MED MÅNADSFILTER) -->
+    <section id="tab-history" class="hidden space-y-4">
+      <!-- Månadsfilter & Åtgärder -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
+        <div class="space-y-3">
+          <div>
+            <label for="history-filter-type" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">Sök / visa resor</label>
+            <select id="history-filter-type" class="mt-1 w-full rounded-xl border border-slate-200 p-3 text-sm font-semibold bg-white">
+              <option value="month">Månad</option><option value="day">En dag</option><option value="range">Från och med – till och med</option><option value="week">Vecka</option><option value="all">Alla resor</option>
+            </select>
+          </div>
+          <div id="history-month-controls">
+            <label for="month-filter" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">Välj månad</label>
+            <select id="month-filter" class="mt-1 w-full rounded-xl border border-slate-200 p-3 text-sm font-semibold bg-white"></select>
+          </div>
+          <div id="history-day-controls" class="hidden">
+            <label for="history-day" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">Välj dag</label>
+            <input id="history-day" type="date" class="mt-1 w-full rounded-xl border border-slate-200 p-3 text-sm bg-white">
+          </div>
+          <div id="history-range-controls" class="hidden grid grid-cols-2 gap-2">
+            <div><label for="history-from" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">Från datum</label><input id="history-from" type="date" class="mt-1 w-full rounded-xl border border-slate-200 p-3 text-sm bg-white"></div>
+            <div><label for="history-to" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">Till datum</label><input id="history-to" type="date" class="mt-1 w-full rounded-xl border border-slate-200 p-3 text-sm bg-white"></div>
+          </div>
+          <div id="history-week-controls" class="hidden">
+            <label for="history-week" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">Välj vecka</label>
+            <input id="history-week" type="week" class="mt-1 w-full rounded-xl border border-slate-200 p-3 text-sm bg-white">
+          </div>
+        </div>
+        <div class="flex justify-end">
+          <button type="button" id="btn-open-manual-history"
+            class="shrink-0 px-3.5 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 active:scale-95 transition">
+            + Ny resa
+          </button>
+        </div>
+
+        <!-- Knappar för vald månad: Exportera Excel & Skriv ut / PDF -->
+        <div class="grid grid-cols-2 gap-2.5 pt-2.5 border-t border-slate-100">
+          <button type="button" id="btn-export-month"
+            class="py-3 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white font-semibold text-xs flex items-center justify-center gap-1.5 shadow-xs transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>Exportera månad (Excel)</span>
+          </button>
+
+          <button type="button" id="btn-print-month"
+            class="py-3 px-3 rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-[0.99] text-white font-semibold text-xs flex items-center justify-center gap-1.5 shadow-xs transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+            </svg>
+            <span>Skriv ut / Spara PDF</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 4 Sammanfattningskort för vald månad -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80">
+          <p class="text-[11px] font-semibold text-slate-500">Antal resor</p>
+          <p id="stat-count" class="text-lg font-extrabold text-slate-900 mt-0.5">0 st</p>
+        </div>
+        <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80">
+          <p class="text-[11px] font-semibold text-emerald-700">Tjänsteresor</p>
+          <p id="stat-tjanst" class="text-lg font-extrabold text-slate-900 mt-0.5">0 km</p>
+        </div>
+        <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80">
+          <p class="text-[11px] font-semibold text-amber-700">Privata resor</p>
+          <p id="stat-privat" class="text-lg font-extrabold text-slate-900 mt-0.5">0 km</p>
+        </div>
+        <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80">
+          <p class="text-[11px] font-semibold text-blue-700">Totalt</p>
+          <p id="stat-total" class="text-lg font-extrabold text-slate-900 mt-0.5">0 km</p>
+        </div>
+      </div>
+
+      <!-- Lista med filtrerade resor -->
+      <div id="full-trips-list" class="space-y-3"></div>
+    </section>
+
+  </main>
+
+  <!-- UTSKRIFTSVY (VISAS ENDAST VID UTSKRIFT / SPARA SOM PDF) -->
+  <section id="print-area" class="hidden">
+    <div class="flex items-start justify-between border-b-2 border-slate-800 pb-3 mb-4">
+      <div>
+        <h1 id="print-title" class="text-xl font-extrabold text-slate-900">Körjournal</h1>
+        <p id="print-meta" class="text-xs text-slate-600 mt-1">Förare: Ibbe Mir</p>
+      </div>
+      <div class="text-right text-xs space-y-0.5">
+        <p id="print-summary-count" class="font-semibold text-slate-700">Antal resor: 0</p>
+        <p id="print-summary-tjanst" class="font-bold text-emerald-800">Tjänst: 0 km</p>
+        <p id="print-summary-privat" class="font-bold text-amber-800">Privat: 0 km</p>
+        <p id="print-summary-total" class="font-extrabold text-slate-900 text-sm">Totalt: 0 km</p>
+      </div>
+    </div>
+
+    <table class="print-table">
+      <thead>
+        <tr>
+          <th style="width: 8%;">Datum</th>
+          <th style="width: 6%;">Start</th>
+          <th style="width: 6%;">Stopp</th>
+          <th style="width: 20%;">Startadress</th>
+          <th style="width: 20%;">Slutadress</th>
+          <th style="width: 8%;">Mätare start</th>
+          <th style="width: 8%;">Mätare slut</th>
+          <th style="width: 7%;">Sträcka</th>
+          <th style="width: 11%;">Syfte / kund</th>
+          <th style="width: 6%;">Typ</th>
+        </tr>
+      </thead>
+      <tbody id="print-table-body"></tbody>
+    </table>
+
+    <div class="mt-4 pt-2 border-t border-slate-300 flex items-center justify-between text-[10px] text-slate-500">
+      <span id="print-footer-date">Utskriven: -</span>
+      <span>Enligt Skatteverkets krav på körjournal</span>
+    </div>
+  </section>
+
+  <!-- BOTTENMENY (MOBILNAVIGERING) -->
+  <nav class="fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30 no-print">
+    <div class="max-w-xl mx-auto grid grid-cols-2">
+      <button type="button" id="nav-drive"
+        class="py-3 px-4 flex flex-col items-center justify-center gap-1 text-emerald-700 font-bold text-xs border-t-2 border-emerald-600 transition">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span>Ny / Pågående resa</span>
+      </button>
+
+      <button type="button" id="nav-history"
+        class="py-3 px-4 flex flex-col items-center justify-center gap-1 text-slate-500 font-semibold text-xs border-t-2 border-transparent transition">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        </svg>
+        <span>Resor & Statistik</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- MODAL: LOGGA / REDIGERA KOMPLETT RESA I EFTERHAND -->
+  <div id="manual-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-end sm:items-center justify-center p-0 sm:p-4 no-print">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-2xl p-5 max-h-[92vh] overflow-y-auto shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 id="manual-modal-title" class="text-base font-bold text-slate-900">Logga resa i efterhand</h3>
+        <button type="button" id="btn-close-manual" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold">
+          Stäng
+        </button>
+      </div>
+
+      <form id="manual-trip-form" class="space-y-3.5">
+        <input type="hidden" id="manual-edit-id" value="" />
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" id="manual-type-tjanst"
+            class="py-2 px-3 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-900 font-bold text-xs">
+            Tjänst
+          </button>
+          <button type="button" id="manual-type-privat"
+            class="py-2 px-3 rounded-xl border-2 border-slate-200 bg-white text-slate-600 font-semibold text-xs">
+            Privat
+          </button>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label for="manual-date" class="block text-xs font-semibold text-slate-600 mb-1">Datum</label>
+            <input type="date" id="manual-date" required
+              class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs font-medium outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label for="manual-start-time" class="block text-xs font-semibold text-slate-600 mb-1">Starttid</label>
+            <input type="time" id="manual-start-time" required
+              class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs font-medium outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label for="manual-stop-time" class="block text-xs font-semibold text-slate-600 mb-1">Stopptid</label>
+            <input type="time" id="manual-stop-time" required
+              class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs font-medium outline-none focus:border-emerald-500" />
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label for="manual-start-addr" class="text-xs font-semibold text-slate-600">Startadress</label>
+            <button type="button" id="btn-manual-start-home" class="text-[11px] font-semibold text-emerald-700 hover:underline">
+              Fyll i hemadress
+            </button>
+          </div>
+          <input type="text" id="manual-start-addr" required placeholder="Startadress"
+            class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-sm outline-none focus:border-emerald-500" />
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label for="manual-stop-addr" class="text-xs font-semibold text-slate-600">Slutadress</label>
+            <button type="button" id="btn-manual-stop-home" class="text-[11px] font-semibold text-emerald-700 hover:underline">
+              Fyll i hemadress
+            </button>
+          </div>
+          <input type="text" id="manual-stop-addr" required placeholder="Slutadress"
+            class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-sm outline-none focus:border-emerald-500" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="manual-start-odo" class="block text-xs font-semibold text-slate-600 mb-1">Mätare start (km)</label>
+            <input type="number" id="manual-start-odo" inputmode="numeric" min="0" required
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-sm font-bold outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label for="manual-stop-odo" class="block text-xs font-semibold text-slate-600 mb-1">Mätare slut (km)</label>
+            <input type="number" id="manual-stop-odo" inputmode="numeric" min="0" required
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-sm font-bold outline-none focus:border-emerald-500" />
+          </div>
+        </div>
+
+        <div>
+          <label for="manual-purpose" class="block text-xs font-semibold text-slate-600 mb-1">Syfte / besökt kund eller person</label>
+          <input type="text" id="manual-purpose" required placeholder="t.ex. Kundmöte / Privat ärende"
+            class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-sm outline-none focus:border-emerald-500" />
+        </div>
+
+        <button type="submit"
+          class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-sm transition">
+          Spara resa
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: INSTÄLLNINGAR -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-end sm:items-center justify-center p-0 sm:p-4 no-print">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-2xl p-5 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-base font-bold text-slate-900">Inställningar</h3>
+        <button type="button" id="btn-close-settings" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold">
+          Stäng
+        </button>
+      </div>
+
+      <form id="settings-form" class="space-y-3.5">
+        <div>
+          <label for="set-driver" class="block text-xs font-semibold text-slate-600 mb-1">Förarnamn</label>
+          <input type="text" id="set-driver" required
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm font-medium outline-none focus:border-emerald-500" />
+        </div>
+
+        <div>
+          <label for="set-home" class="block text-xs font-semibold text-slate-600 mb-1">Hemadress (snabbval)</label>
+          <input type="text" id="set-home" required
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm font-medium outline-none focus:border-emerald-500" />
+        </div>
+
+        <div>
+          <label for="set-regnr" class="block text-xs font-semibold text-slate-600 mb-1">Registreringsnummer (valfritt)</label>
+          <input type="text" id="set-regnr" placeholder="t.ex. ABC 123"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm font-bold uppercase outline-none focus:border-emerald-500" />
+        </div>
+
+        <div>
+          <label for="set-sheet-url" class="block text-xs font-semibold text-slate-600 mb-1">Google Apps Script Web App URL (Google Sheets)</label>
+          <input type="url" id="set-sheet-url" placeholder="https://script.google.com/macros/s/.../exec"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-xs font-medium outline-none focus:border-emerald-500" />
+          <p class="text-[11px] text-slate-500 mt-1">Lämna tomt om du bara vill spara resorna lokalt i mobilen.</p>
+        </div>
+
+        <button type="submit"
+          class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition">
+          Spara inställningar
+        </button>
+      </form>
+
+      <div class="border-t border-slate-100 pt-4 space-y-2.5">
+        <div>
+          <h4 class="text-sm font-bold text-slate-900">Säkerhetskopia</h4>
+          <p class="text-[11px] text-slate-500 mt-1">Ladda ner en kopia av dina resor och inställningar, eller återställ från en tidigare kopia.</p>
+        </div>
+        <button type="button" id="btn-download-backup"
+          class="w-full py-2.5 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-sm font-bold transition">
+          Ladda ner säkerhetskopia
+        </button>
+        <input type="file" id="backup-file-input" accept=".json,application/json" class="hidden" />
+        <button type="button" id="btn-restore-backup"
+          class="w-full py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-bold transition">
+          Återställ från säkerhetskopia
+        </button>
+        <p id="backup-status" class="text-[11px] text-slate-500" aria-live="polite">Automatisk lokal säkerhetskopia skapas när resor sparas.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST-MEDDELANDE (ERSÄTTER ALERT) -->
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 no-print">
+    <div id="toast-inner" class="px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-lg border border-slate-700 whitespace-nowrap">
+      Meddelande
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // SÄKER LAGRING (LOCALSTORAGE MED FALLBACK TILL MINNE OM SANDBOX BLOCKAR)
+      // =========================================================================
+      const memoryFallback = {};
+      const Storage = {
+        getItem: function (key) {
+          try {
+            return window.localStorage.getItem(key);
+          } catch (e) {
+            return Object.prototype.hasOwnProperty.call(memoryFallback, key) ? memoryFallback[key] : null;
+          }
+        },
+        setItem: function (key, value) {
+          try {
+            window.localStorage.setItem(key, value);
+          } catch (e) {
+            memoryFallback[key] = String(value);
+          }
+        },
+        removeItem: function (key) {
+          try {
+            window.localStorage.removeItem(key);
+          } catch (e) {
+            delete memoryFallback[key];
+          }
+        }
+      };
+
+      const KEYS = {
+        SETTINGS: 'korjournal_settings_v2',
+        TRIPS: 'korjournal_trips_v2',
+        ACTIVE: 'korjournal_active_v2',
+        BACKUPS: 'korjournal_safety_backups_v1'
+      };
+
+      // Hårdkodad Google Apps Script Web App URL för automatisk molnsynk
+      const DEFAULT_GAS_URL = ''; // Ange din privata synkroniseringsadress i appens inställningar efter publicering.
+
+      // Standardvärden för Ibbe Mir
+      const DEFAULT_SETTINGS = {
+        driverName: '',
+        homeAddress: '',
+        regNr: '',
+        sheetUrl: DEFAULT_GAS_URL
+      };
+
+      let settings = Object.assign({}, DEFAULT_SETTINGS);
+      let trips = [];
+      let activeTrip = null;
+      let startType = 'Tjänst';
+      let stopType = 'Tjänst';
+      let manualType = 'Tjänst';
+      let pendingDeleteId = null;
+      let toastTimer = null;
+
+      // =========================================================================
+      // HJÄLPFUNKTIONER
+      // =========================================================================
+      function loadState() {
+        try {
+          const rawSettings = Storage.getItem(KEYS.SETTINGS);
+          if (rawSettings) {
+            settings = Object.assign({}, DEFAULT_SETTINGS, JSON.parse(rawSettings));
+          }
+        } catch (e) {
+          settings = Object.assign({}, DEFAULT_SETTINGS);
+        }
+
+        try {
+          const rawTrips = Storage.getItem(KEYS.TRIPS);
+          if (rawTrips) {
+            const parsed = JSON.parse(rawTrips);
+            if (Array.isArray(parsed)) trips = parsed;
+          }
+        } catch (e) {
+          trips = [];
+        }
+
+        try {
+          const rawActive = Storage.getItem(KEYS.ACTIVE);
+          if (rawActive) {
+            activeTrip = JSON.parse(rawActive);
+          }
+        } catch (e) {
+          activeTrip = null;
+        }
+      }
+
+      function saveSettings() {
+        Storage.setItem(KEYS.SETTINGS, JSON.stringify(settings));
+      }
+
+      function createSafetyBackup(reason, tripSnapshot) {
+        try {
+          const snapshotTrips = Array.isArray(tripSnapshot) ? tripSnapshot : trips;
+          if (!snapshotTrips.length) return;
+          const backup = {
+            createdAt: new Date().toISOString(),
+            reason: reason || 'Automatisk säkerhetskopia',
+            trips: JSON.parse(JSON.stringify(snapshotTrips)),
+            activeTrip: activeTrip ? JSON.parse(JSON.stringify(activeTrip)) : null
+          };
+          let backups = [];
+          try {
+            const raw = Storage.getItem(KEYS.BACKUPS);
+            const parsed = raw ? JSON.parse(raw) : [];
+            if (Array.isArray(parsed)) backups = parsed;
+          } catch (e) { backups = []; }
+          const newest = backups[0];
+          if (!newest || JSON.stringify(newest.trips) !== JSON.stringify(backup.trips)) {
+            backups.unshift(backup);
+          } else {
+            backups[0] = backup;
+          }
+          Storage.setItem(KEYS.BACKUPS, JSON.stringify(backups.slice(0, 5)));
+        } catch (e) {
+          console.warn('Kunde inte skapa automatisk säkerhetskopia:', e);
+        }
+      }
+
+      function saveTrips() {
+        Storage.setItem(KEYS.TRIPS, JSON.stringify(trips));
+        createSafetyBackup('Automatisk säkerhetskopia');
+      }
+
+      function downloadSafetyBackup() {
+        const backup = {
+          format: 'korjournal-backup',
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          settings: settings,
+          trips: trips,
+          activeTrip: activeTrip
+        };
+        const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+        const objectUrl = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        const datePart = getTodayDateStr();
+        link.href = objectUrl;
+        link.download = 'korjournal-backup-' + datePart + '.json';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(function () { URL.revokeObjectURL(objectUrl); }, 1000);
+        const status = document.getElementById('backup-status');
+        if (status) status.textContent = 'Säkerhetskopia skapad: ' + trips.length + ' resor.';
+        showToast('Säkerhetskopian laddas ner.');
+      }
+
+      function restoreSafetyBackup(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function () {
+          try {
+            const data = JSON.parse(String(reader.result || ''));
+            if (!data || !Array.isArray(data.trips)) throw new Error('Filen innehåller ingen giltig reselista.');
+            if (!window.confirm('Vill du återställa ' + data.trips.length + ' resor från säkerhetskopian? Dina nuvarande resor sparas i en automatisk backup först.')) return;
+            createSafetyBackup('Före återställning');
+            trips = data.trips;
+            if (Object.prototype.hasOwnProperty.call(data, 'activeTrip')) {
+              activeTrip = data.activeTrip && typeof data.activeTrip === 'object' ? data.activeTrip : null;
+            }
+            if (data.settings && typeof data.settings === 'object') {
+              settings = Object.assign({}, DEFAULT_SETTINGS, data.settings);
+              saveSettings();
+              updateHeaderAndHomeButtons();
+            }
+            saveTrips();
+            saveActiveTrip();
+            renderDriveView();
+            renderHistoryView();
+            populateMonthFilter();
+            const status = document.getElementById('backup-status');
+            if (status) status.textContent = 'Återställde ' + trips.length + ' resor från säkerhetskopian.';
+            showToast('Säkerhetskopian återställd!');
+          } catch (err) {
+            console.error('Fel vid återställning:', err);
+            showToast('Kunde inte läsa säkerhetskopian. Kontrollera att det är rätt JSON-fil.', true);
+          }
+        };
+        reader.onerror = function () { showToast('Kunde inte läsa filen.', true); };
+        reader.readAsText(file);
+      }
+
+      function saveActiveTrip() {
+        if (activeTrip) {
+          Storage.setItem(KEYS.ACTIVE, JSON.stringify(activeTrip));
+        } else {
+          Storage.removeItem(KEYS.ACTIVE);
+        }
+      }
+
+      function getTodayDateStr() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, '0');
+        const d = String(now.getDate()).padStart(2, '0');
+        return y + '-' + m + '-' + d;
+      }
+
+      function getCurrentTimeStr() {
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        return hh + ':' + mm;
+      }
+
+      function getLatestOdometer() {
+        if (!trips.length) return '';
+        const sorted = trips.slice().sort(function (a, b) {
+          return (b.date + ' ' + b.stopTime).localeCompare(a.date + ' ' + a.stopTime);
+        });
+        return sorted[0].stopOdometer !== undefined ? sorted[0].stopOdometer : '';
+      }
+
+      // Hämta slutadressen från den senast avslutade resan
+      function getLatestAddress() {
+        if (!trips.length) return '';
+        const sorted = trips.slice().sort(function (a, b) {
+          return (b.date + ' ' + (b.stopTime || '')).localeCompare(a.date + ' ' + (a.stopTime || ''));
+        });
+        return sorted[0].stopAddress || '';
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showToast(message, isError) {
+        const toast = document.getElementById('toast');
+        const inner = document.getElementById('toast-inner');
+        if (!toast || !inner) return;
+        inner.textContent = message;
+        inner.className = isError
+          ? 'px-4 py-2.5 rounded-xl bg-rose-700 text-white text-xs font-semibold shadow-lg border border-rose-500 max-w-[90vw] text-center'
+          : 'px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-lg border border-slate-700 max-w-[90vw] text-center';
+        toast.classList.remove('opacity-0');
+        toast.classList.add('opacity-100');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toast.classList.remove('opacity-100');
+          toast.classList.add('opacity-0');
+        }, 3200);
+      }
+
+      function updateTypeButtons(prefix, selectedType) {
+        const btnTjanst = document.getElementById(prefix + '-type-tjanst');
+        const btnPrivat = document.getElementById(prefix + '-type-privat');
+        if (!btnTjanst || !btnPrivat) return;
+
+        if (selectedType === 'Tjänst') {
+          btnTjanst.className = 'py-2.5 px-3 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-900 font-bold text-sm flex items-center justify-center gap-2 transition';
+          btnPrivat.className = 'py-2.5 px-3 rounded-xl border-2 border-slate-200 bg-white text-slate-600 font-semibold text-sm flex items-center justify-center gap-2 transition';
+        } else {
+          btnPrivat.className = 'py-2.5 px-3 rounded-xl border-2 border-amber-500 bg-amber-50 text-amber-900 font-bold text-sm flex items-center justify-center gap-2 transition';
+          btnTjanst.className = 'py-2.5 px-3 rounded-xl border-2 border-slate-200 bg-white text-slate-600 font-semibold text-sm flex items-center justify-center gap-2 transition';
+        }
+      }
+
+      // =========================================================================
+      // GPS-ADRESSUPPSLAGNING (NOMINATIM REVERSE GEOCODING MED TYDLIG STATUS)
+      // =========================================================================
+      function fetchGpsAddress(inputId, labelId, statusId) {
+        const inputEl = document.getElementById(inputId);
+        const labelEl = document.getElementById(labelId);
+        const statusEl = document.getElementById(statusId);
+
+        if (!navigator.geolocation) {
+          if (statusEl) {
+            statusEl.textContent = 'GPS stöds inte i den här webbläsaren. Skriv in adressen manuellt.';
+            statusEl.classList.remove('hidden');
+          }
+          return;
+        }
+
+        if (labelEl) labelEl.textContent = 'Hämtar plats...';
+        if (statusEl) {
+          statusEl.textContent = 'Söker GPS-position...';
+          statusEl.classList.remove('hidden');
+        }
+
+        navigator.geolocation.getCurrentPosition(
+          function (pos) {
+            const lat = pos.coords.latitude;
+            const lon = pos.coords.longitude;
+            if (statusEl) statusEl.textContent = 'Slår upp gatuadress...';
+
+            const url = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=' +
+              encodeURIComponent(lat) + '&lon=' + encodeURIComponent(lon) + '&accept-language=sv';
+
+            fetch(url)
+              .then(function (res) {
+                if (!res.ok) throw new Error('Nätverksfel');
+                return res.json();
+              })
+              .then(function (data) {
+                const addr = data.address || {};
+                const road = addr.road || addr.pedestrian || addr.footway || addr.suburb || '';
+                const house = addr.house_number ? ' ' + addr.house_number : '';
+                const city = addr.city || addr.town || addr.village || addr.municipality || '';
+                let formatted = '';
+                if (road && city) {
+                  formatted = road + house + ', ' + city;
+                } else if (data.display_name) {
+                  formatted = data.display_name.split(',').slice(0, 2).join(',').trim();
+                } else {
+                  formatted = lat.toFixed(5) + ', ' + lon.toFixed(5);
+                }
+                if (inputEl) inputEl.value = formatted;
+                if (labelEl) labelEl.textContent = 'Hämta GPS-adress';
+                if (statusEl) statusEl.textContent = 'Adress hämtad via GPS.';
+              })
+              .catch(function () {
+                if (inputEl) inputEl.value = lat.toFixed(5) + ', ' + lon.toFixed(5);
+                if (labelEl) labelEl.textContent = 'Hämta GPS-adress';
+                if (statusEl) statusEl.textContent = 'Kunde inte slå upp gatunamn (offline?). Koordinater ifyllda.';
+              });
+          },
+          function (err) {
+            if (labelEl) labelEl.textContent = 'Hämta GPS-adress';
+            let msg = 'Kunde inte hämta GPS-position. Kontrollera platstjänster.';
+            if (err && err.code === 1) msg = 'Platsåtkomst nekades i webbläsaren.';
+            if (statusEl) {
+              statusEl.textContent = msg;
+              statusEl.classList.remove('hidden');
+            }
+            showToast(msg, true);
+          },
+          { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 }
+        );
+      }
+
+      // =========================================================================
+      // UPPDATERA GRÄNSSNITTET
+      // =========================================================================
+      function updateHeaderAndHomeButtons() {
+        const sub = document.getElementById('header-subtitle');
+        const badge = document.getElementById('header-reg-badge');
+        const plateText = document.getElementById('plate-display-text');
+        const plateHelper = document.getElementById('plate-helper-text');
+        const cleanReg = (settings.regNr || '').trim().toUpperCase();
+        const hasSheet = Boolean((settings.sheetUrl || '').trim());
+
+        if (sub) {
+          sub.textContent = 'Förare: ' + settings.driverName;
+        }
+
+        // Google Sheets statusindikator i sidhuvudet och på kortet
+        const cloudDot = document.getElementById('header-cloud-dot');
+        const cloudStatus = document.getElementById('header-cloud-status');
+        const cardCloudDesc = document.getElementById('card-cloud-desc');
+        if (cloudDot && cloudStatus) {
+          if (hasSheet) {
+            cloudDot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
+            cloudStatus.textContent = 'Google Sheets: Aktiv';
+            cloudStatus.className = 'text-[11px] font-semibold text-emerald-300 truncate';
+          } else {
+            cloudDot.className = 'w-2 h-2 rounded-full bg-slate-500 shrink-0';
+            cloudStatus.textContent = 'Ej kopplad – sparas lokalt';
+            cloudStatus.className = 'text-[11px] font-medium text-slate-400 truncate';
+          }
+        }
+        if (cardCloudDesc) {
+          cardCloudDesc.textContent = hasSheet
+            ? 'Kopplad till Google Sheet (sparar & hämtar automatiskt)'
+            : 'Klistra in din Web App URL för att spara i molnet';
+        }
+
+        if (badge) {
+          if (cleanReg) {
+            badge.textContent = cleanReg;
+            badge.className = 'inline-flex items-center px-2 py-0.5 rounded text-[10px] font-extrabold tracking-widest uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
+          } else {
+            badge.textContent = 'Reg.nr saknas';
+            badge.className = 'inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold tracking-wider uppercase bg-slate-800 text-slate-400 border border-slate-700';
+          }
+        }
+
+        if (plateText && plateHelper) {
+          if (cleanReg) {
+            plateText.textContent = cleanReg;
+            plateText.className = 'text-sm font-extrabold tracking-widest uppercase text-slate-900';
+            plateHelper.textContent = 'Förvalt fordon för nya resor';
+          } else {
+            plateText.textContent = 'EJ VALT';
+            plateText.className = 'text-xs font-extrabold tracking-wider uppercase text-slate-400';
+            plateHelper.textContent = 'Tryck på Ändra för att lägga in reg.nr';
+          }
+        }
+
+        const homeLabel = 'Hem: ' + settings.homeAddress;
+        const btnStartHome = document.getElementById('btn-start-home');
+        const btnStopHome = document.getElementById('btn-stop-home');
+        if (btnStartHome) btnStartHome.textContent = homeLabel;
+        if (btnStopHome) btnStopHome.textContent = homeLabel;
+      }
+
+      // =========================================================================
+      // GOOGLE SHEETS MOLNSYNK (SKICKA NY RESA & HÄMTA ALLA RESOR)
+      // =========================================================================
+      function sendTripToGoogleSheet(tripObj) {
+        const url = (settings.sheetUrl || '').trim();
+        if (!url) return Promise.resolve(false);
+
+        return fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: {
+            'Content-Type': 'text/plain;charset=utf-8'
+          },
+          body: JSON.stringify(tripObj)
+        })
+          .then(function () {
+            return true;
+          })
+          .catch(function (err) {
+            console.error('Fel vid sändning till Google Sheet:', err);
+            return false;
+          });
+      }
+
+      function syncFromGoogleSheet(silent) {
+        const url = (settings.sheetUrl || '').trim();
+        if (!url) {
+          if (!silent) {
+            showToast('Klistra in din Google Apps Script URL först.', true);
+            const cloudForm = document.getElementById('quick-cloud-form');
+            const cloudInput = document.getElementById('quick-cloud-input');
+            if (cloudForm && cloudInput) {
+              cloudForm.classList.remove('hidden');
+              cloudInput.focus();
+            }
+          }
+          return;
+        }
+
+        const syncIcon = document.getElementById('sync-icon');
+        if (syncIcon) syncIcon.classList.add('animate-spin');
+
+        fetch(url, { method: 'GET' })
+          .then(function (res) {
+            if (!res.ok) throw new Error('Kunde inte hämta data från Google Sheet');
+            return res.json();
+          })
+          .then(function (payload) {
+            const rows = Array.isArray(payload) ? payload : (payload && Array.isArray(payload.trips) ? payload.trips : []);
+            const normalized = [];
+
+            rows.forEach(function (r, idx) {
+              const startOdo = Number(r.startOdometer !== undefined ? r.startOdometer : r['Mätare start (km)']);
+              const stopOdo = Number(r.stopOdometer !== undefined ? r.stopOdometer : r['Mätare slut (km)']);
+              const rawDist = r.distance !== undefined ? r.distance : r['Sträcka (km)'];
+              const dist = rawDist !== undefined && rawDist !== ''
+                ? Number(rawDist)
+                : (!isNaN(startOdo) && !isNaN(stopOdo) ? Math.round((stopOdo - startOdo) * 10) / 10 : 0);
+
+              const rawDate = r.date || r['Datum'] || '';
+              const dateVal = normalizeTripDate(rawDate) || String(rawDate).trim().slice(0, 10);
+              if (!normalizeTripDate(dateVal)) return;
+
+              normalized.push({
+                id: String(r.id || ('sheet_' + dateVal + '_' + idx + '_' + stopOdo)),
+                date: dateVal,
+                driver: String(r.driver || r['Förare'] || settings.driverName),
+                regNr: String(r.regNr || r['Reg nr'] || settings.regNr || ''),
+                startTime: String(r.startTime || r['Starttid'] || '').slice(0, 5),
+                stopTime: String(r.stopTime || r['Stopptid'] || '').slice(0, 5),
+                startAddress: String(r.startAddress || r['Startadress'] || ''),
+                stopAddress: String(r.stopAddress || r['Slutadress'] || ''),
+                startOdometer: isNaN(startOdo) ? 0 : startOdo,
+                stopOdometer: isNaN(stopOdo) ? 0 : stopOdo,
+                distance: isNaN(dist) ? 0 : dist,
+                purpose: String(r.purpose || r['Syfte / besökt person eller företag'] || r['Syfte'] || ''),
+                type: String(r.type || r['Typ'] || 'Tjänst')
+              });
+            });
+
+            if (normalized.length === 0 && trips.length > 0) {
+              if (syncIcon) syncIcon.classList.remove('animate-spin');
+              showToast('Google Sheets returnerade 0 resor. Dina lokala resor lämnades orörda.', true);
+              return;
+            }
+
+            // Säkerhetskopiera lokala resor och slå ihop listorna. En tom eller
+            // ofullständig molnlista får därmed inte radera resor som finns lokalt.
+            createSafetyBackup('Före synkning från Google Sheets');
+            const mergedTrips = new Map();
+            trips.forEach(function (trip) { mergedTrips.set(String(trip.id), trip); });
+            normalized.forEach(function (trip) { mergedTrips.set(String(trip.id), trip); });
+            trips = Array.from(mergedTrips.values());
+            saveTrips();
+
+            // Återställ registreringsnummer från senaste resan i Google Sheet om lokalt reg.nr saknas
+            if (!(settings.regNr || '').trim() && trips.length > 0) {
+              const sortedByTime = trips.slice().sort(function (a, b) {
+                return (b.date + ' ' + b.stopTime).localeCompare(a.date + ' ' + a.stopTime);
+              });
+              for (let i = 0; i < sortedByTime.length; i++) {
+                if (sortedByTime[i].regNr && sortedByTime[i].regNr.trim()) {
+                  settings.regNr = sortedByTime[i].regNr.trim().toUpperCase();
+                  saveSettings();
+                  updateHeaderAndHomeButtons();
+                  break;
+                }
+              }
+            }
+
+            // Uppdatera start-mätarställningen med den senaste mätarställningen från Google Sheet
+            const latestOdo = getLatestOdometer();
+            const startOdoInput = document.getElementById('start-odometer');
+            if (startOdoInput && latestOdo !== '') {
+              startOdoInput.value = latestOdo;
+            }
+
+            renderDriveView();
+            renderHistoryView();
+            if (!silent) {
+              showToast('Synkat! ' + trips.length + ' resor hämtade från Google Sheet.');
+            }
+          })
+          .catch(function (err) {
+            console.error('Synkfel:', err);
+            if (!silent) {
+              showToast('Kunde inte synka med Google Sheet. Kontrollera webbadressen.', true);
+            }
+          })
+          .finally(function () {
+            if (syncIcon) syncIcon.classList.remove('animate-spin');
+          });
+      }
+
+      function renderDriveView() {
+        const startCard = document.getElementById('start-trip-card');
+        const activeCard = document.getElementById('active-trip-card');
+
+        if (activeTrip) {
+          startCard.classList.add('hidden');
+          activeCard.classList.remove('hidden');
+
+          document.getElementById('active-summary-time').textContent = activeTrip.date + ' kl. ' + activeTrip.startTime;
+          document.getElementById('active-summary-reg').textContent = (activeTrip.regNr || settings.regNr || 'Ej angivet').toUpperCase();
+          document.getElementById('active-summary-odo').textContent = Number(activeTrip.startOdometer).toLocaleString('sv-SE') + ' km';
+          document.getElementById('active-summary-addr').textContent = activeTrip.startAddress;
+
+          stopType = activeTrip.type || 'Tjänst';
+          updateTypeButtons('stop', stopType);
+
+          const stopTimeInput = document.getElementById('stop-time');
+          if (!stopTimeInput.value) stopTimeInput.value = getCurrentTimeStr();
+
+          const stopOdoInput = document.getElementById('stop-odometer');
+          stopOdoInput.min = activeTrip.startOdometer;
+          updateLiveDistance();
+        } else {
+          activeCard.classList.add('hidden');
+          startCard.classList.remove('hidden');
+
+          const dateInput = document.getElementById('start-date');
+          const timeInput = document.getElementById('start-time');
+          if (!dateInput.value) dateInput.value = getTodayDateStr();
+          if (!timeInput.value) timeInput.value = getCurrentTimeStr();
+
+          const latestOdo = getLatestOdometer();
+          const odoInput = document.getElementById('start-odometer');
+          const hintEl = document.getElementById('last-odometer-hint');
+          if (latestOdo !== '') {
+            if (!odoInput.value) odoInput.value = latestOdo;
+            hintEl.textContent = 'Från förra resan: ' + Number(latestOdo).toLocaleString('sv-SE') + ' km';
+          } else {
+            hintEl.textContent = '';
+          }
+
+          // Fyll automatiskt i adressen där den senaste resan avslutades
+          const latestAddress = getLatestAddress();
+          const addressInput = document.getElementById('start-address');
+          if (latestAddress && !addressInput.value) {
+            addressInput.value = latestAddress;
+          }
+          updateTypeButtons('start', startType);
+        }
+
+        renderRecentTrips();
+      }
+
+      function updateLiveDistance() {
+        const box = document.getElementById('live-distance-box');
+        const valEl = document.getElementById('live-distance-value');
+        if (!activeTrip || !box || !valEl) return;
+
+        const stopVal = Number(document.getElementById('stop-odometer').value);
+        const startVal = Number(activeTrip.startOdometer);
+
+        if (!document.getElementById('stop-odometer').value) {
+          box.className = 'rounded-xl px-3.5 py-2.5 bg-slate-100 border border-slate-200 flex items-center justify-between';
+          valEl.className = 'text-sm font-bold text-slate-500';
+          valEl.textContent = 'Ange slutmätare';
+          return;
+        }
+
+        const diff = stopVal - startVal;
+        if (diff < 0) {
+          box.className = 'rounded-xl px-3.5 py-2.5 bg-rose-50 border border-rose-200 flex items-center justify-between';
+          valEl.className = 'text-sm font-extrabold text-rose-700';
+          valEl.textContent = 'Slutmätare lägre än start!';
+        } else {
+          box.className = 'rounded-xl px-3.5 py-2.5 bg-emerald-50 border border-emerald-200 flex items-center justify-between';
+          valEl.className = 'text-sm font-extrabold text-emerald-700';
+          valEl.textContent = diff + ' km';
+        }
+      }
+
+      function createTripCardHtml(trip, allowActions) {
+        const isTjanst = trip.type === 'Tjänst';
+        const badgeClass = isTjanst
+          ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+          : 'bg-amber-100 text-amber-800 border-amber-200';
+        const isConfirming = pendingDeleteId === trip.id;
+
+        let actionsHtml = '';
+        if (allowActions) {
+          actionsHtml = '<div class="flex items-center gap-2 pt-2.5 mt-2.5 border-t border-slate-100">' +
+            '<button type="button" data-action="edit" data-id="' + escapeHtml(trip.id) + '" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">Redigera</button>' +
+            (isConfirming
+              ? '<button type="button" data-action="confirm-delete" data-id="' + escapeHtml(trip.id) + '" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-bold transition">Bekräfta radera</button>' +
+                '<button type="button" data-action="cancel-delete" class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-600 text-xs font-semibold transition">Avbryt</button>'
+              : '<button type="button" data-action="delete" data-id="' + escapeHtml(trip.id) + '" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition">Radera</button>') +
+            '</div>';
+        }
+
+        return '<div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">' +
+          '<div class="flex items-start justify-between gap-2">' +
+            '<div>' +
+              '<div class="flex items-center gap-2 flex-wrap">' +
+                '<span class="text-xs font-bold text-slate-900">' + escapeHtml(trip.date) + '</span>' +
+                '<span class="text-xs text-slate-500">' + escapeHtml(trip.startTime) + '–' + escapeHtml(trip.stopTime) + '</span>' +
+                '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold border ' + badgeClass + '">' + escapeHtml(trip.type) + '</span>' +
+              '</div>' +
+              '<p class="text-sm font-bold text-slate-800 mt-1">' + escapeHtml(trip.purpose) + '</p>' +
+            '</div>' +
+            '<div class="text-right shrink-0">' +
+              '<span class="text-base font-extrabold text-slate-900">' + trip.distance + ' km</span>' +
+              '<p class="text-[11px] text-slate-400">' + Number(trip.startOdometer).toLocaleString('sv-SE') + ' → ' + Number(trip.stopOdometer).toLocaleString('sv-SE') + '</p>' +
+            '</div>' +
+          '</div>' +
+          '<div class="mt-2.5 text-xs text-slate-600 space-y-1 bg-slate-50 rounded-xl p-2.5">' +
+            '<p class="truncate"><span class="font-semibold text-slate-500">Från:</span> ' + escapeHtml(trip.startAddress) + '</p>' +
+            '<p class="truncate"><span class="font-semibold text-slate-500">Till:</span> ' + escapeHtml(trip.stopAddress) + '</p>' +
+          '</div>' +
+          actionsHtml +
+        '</div>';
+      }
+
+      function renderRecentTrips() {
+        const container = document.getElementById('recent-trips-list');
+        if (!container) return;
+
+        // Visa endast resor som har dagens datum i snabböversikten.
+        const today = getTodayDateStr();
+        const todaysTrips = trips.filter(function (t) {
+          return t.date === today;
+        }).sort(function (a, b) {
+          return (b.startTime || '').localeCompare(a.startTime || '');
+        });
+
+        if (!todaysTrips.length) {
+          container.innerHTML = '<div class="bg-white rounded-2xl p-6 text-center border border-slate-200/80">' +
+            '<p class="text-xs font-medium text-slate-500">Inga resor registrerade idag.</p>' +
+          '</div>';
+          return;
+        }
+
+        container.innerHTML = todaysTrips.map(function (t) {
+          return createTripCardHtml(t, false);
+        }).join('');
+      }
+
+      // =========================================================================
+      // MÅNADSFILTER & HISTORIK
+      // =========================================================================
+      function populateMonthFilter() {
+        const select = document.getElementById('month-filter');
+        if (!select) return;
+
+        const prevVal = select.value;
+        const monthsMap = {};
+        const currentYm = getTodayDateStr().slice(0, 7);
+
+        trips.forEach(function (t) {
+          if (t.date && t.date.length >= 7) {
+            monthsMap[t.date.slice(0, 7)] = true;
+          }
+        });
+
+        const sortedMonths = Object.keys(monthsMap).sort().reverse();
+        if (!sortedMonths.length) {
+          sortedMonths.push(currentYm);
+        }
+
+        const monthNames = [
+          'Januari', 'Februari', 'Mars', 'April', 'Maj', 'Juni',
+          'Juli', 'Augusti', 'September', 'Oktober', 'November', 'December'
+        ];
+
+        let optionsHtml = '';
+        sortedMonths.forEach(function (ym) {
+          const parts = ym.split('-');
+          const year = parts[0];
+          const monthIdx = parseInt(parts[1], 10) - 1;
+          const label = (monthNames[monthIdx] || ym) + ' ' + year;
+          optionsHtml += '<option value="' + ym + '">' + label + '</option>';
+        });
+        optionsHtml += '<option value="ALL">Alla resor</option>';
+
+        select.innerHTML = optionsHtml;
+
+        if (prevVal && (prevVal === 'ALL' || monthsMap[prevVal])) {
+          select.value = prevVal;
+        } else {
+          select.value = sortedMonths[0];
+        }
+      }
+
+      // Normalisera resdatum så att filter fungerar även om äldre resor
+      // har sparats med svensk datumform eller som ISO-tidsstämpel.
+      function normalizeTripDate(value) {
+        if (!value) return '';
+        const raw = String(value).trim();
+        let m = raw.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+        if (m) return m[1] + '-' + m[2].padStart(2, '0') + '-' + m[3].padStart(2, '0');
+        m = raw.match(/^(\d{1,2})[./](\d{1,2})[./](\d{4})$/);
+        if (m) return m[3] + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0');
+
+        // Google Apps Script kan returnera datum som t.ex. "Thu Dec 18 2026 ...".
+        // Tolka hela datumsträngen innan något kapas, annars blir datumet ogiltigt.
+        const parsed = new Date(raw);
+        if (!isNaN(parsed.getTime())) {
+          return parsed.getFullYear() + '-' +
+            String(parsed.getMonth() + 1).padStart(2, '0') + '-' +
+            String(parsed.getDate()).padStart(2, '0');
+        }
+        return '';
+      }
+
+      function getIsoWeekBounds(weekValue) {
+        const m = String(weekValue || '').match(/^(\d{4})-W(\d{2})$/);
+        if (!m) return { from: '', to: '' };
+        const year = Number(m[1]), week = Number(m[2]);
+        const jan4 = new Date(Date.UTC(year, 0, 4));
+        const monday = new Date(jan4);
+        monday.setUTCDate(jan4.getUTCDate() - ((jan4.getUTCDay() + 6) % 7) + (week - 1) * 7);
+        const sunday = new Date(monday);
+        sunday.setUTCDate(monday.getUTCDate() + 6);
+        const fmt = d => d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
+        return { from: fmt(monday), to: fmt(sunday) };
+      }
+
+      function getFilteredMonthData() {
+        const mode = document.getElementById('history-filter-type')?.value || 'month';
+        const monthVal = document.getElementById('month-filter')?.value || 'ALL';
+        let from = '', to = '', periodLabel = 'Alla resor', filterVal = mode;
+        if (mode === 'month') {
+          from = monthVal === 'ALL' ? '' : monthVal + '-01';
+          to = monthVal === 'ALL' ? '' : monthVal + '-31';
+          periodLabel = document.getElementById('month-filter')?.selectedOptions[0]?.text || 'Vald månad';
+          filterVal = monthVal;
+        } else if (mode === 'day') {
+          from = to = document.getElementById('history-day').value;
+          periodLabel = from ? 'Den ' + from : 'Vald dag';
+        } else if (mode === 'range') {
+          from = document.getElementById('history-from').value;
+          to = document.getElementById('history-to').value;
+          periodLabel = (from || '…') + ' – ' + (to || '…');
+        } else if (mode === 'week') {
+          const week = document.getElementById('history-week').value;
+          const bounds = getIsoWeekBounds(week);
+          from = bounds.from; to = bounds.to;
+          periodLabel = week ? 'Vecka ' + week.replace('-W', ' / vecka ') : 'Vald vecka';
+        }
+        const filtered = trips.filter(function (t) {
+          const tripDate = normalizeTripDate(t.date);
+          if (!tripDate) return false;
+          if (mode === 'all') return true;
+          if (!from && !to) return false;
+          return (!from || tripDate >= from) && (!to || tripDate <= to);
+        }).sort(function (a, b) {
+          return (normalizeTripDate(a.date) + ' ' + (a.startTime || '')).localeCompare(normalizeTripDate(b.date) + ' ' + (b.startTime || ''));
+        });
+        let tjanstKm = 0, privatKm = 0;
+        filtered.forEach(function (t) { const dist = Number(t.distance) || 0; if (t.type === 'Tjänst') tjanstKm += dist; else privatKm += dist; });
+        tjanstKm = Math.round(tjanstKm * 10) / 10; privatKm = Math.round(privatKm * 10) / 10;
+        return { filterVal, periodLabel, filtered, count: filtered.length, tjanstKm, privatKm, totalKm: Math.round((tjanstKm + privatKm) * 10) / 10 };
+      }
+
+      function renderHistoryView() {
+        populateMonthFilter();
+        const data = getFilteredMonthData();
+
+        document.getElementById('stat-count').textContent = data.count + ' st';
+        document.getElementById('stat-tjanst').textContent = data.tjanstKm + ' km';
+        document.getElementById('stat-privat').textContent = data.privatKm + ' km';
+        document.getElementById('stat-total').textContent = data.totalKm + ' km';
+
+        const listEl = document.getElementById('full-trips-list');
+        if (!data.filtered.length) {
+          listEl.innerHTML = '<div class="bg-white rounded-2xl p-8 text-center border border-slate-200/80">' +
+            '<p class="text-sm font-semibold text-slate-600">Inga resor hittades för vald period.</p>' +
+          '</div>';
+          return;
+        }
+
+        const descTrips = data.filtered.slice().reverse();
+        listEl.innerHTML = descTrips.map(function (t) {
+          return createTripCardHtml(t, true);
+        }).join('');
+      }
+
+      // =========================================================================
+      // EXCEL-EXPORT (REN VANILLA JS MED UTF-8 BOM CSV FÖR SVENSKT EXCEL)
+      // =========================================================================
+      function exportSelectedMonthExcel() {
+        const data = getFilteredMonthData();
+        if (!data.count) {
+          showToast('Det finns inga resor att exportera för vald månad.', true);
+          return;
+        }
+
+        function csvCell(val) {
+          const str = String(val === null || val === undefined ? '' : val);
+          return '"' + str.replace(/"/g, '""') + '"';
+        }
+
+        const lines = [];
+        lines.push([csvCell('KÖRJOURNAL – ' + settings.driverName.toUpperCase() + ' (' + data.periodLabel + ')')].join(';'));
+        lines.push([
+          csvCell('Förare:'), csvCell(settings.driverName),
+          csvCell('Reg.nr:'), csvCell(settings.regNr || '-'),
+          csvCell('Period:'), csvCell(data.periodLabel)
+        ].join(';'));
+        lines.push([
+          csvCell('Antal resor:'), csvCell(data.count),
+          csvCell('Tjänst (km):'), csvCell(data.tjanstKm),
+          csvCell('Privat (km):'), csvCell(data.privatKm),
+          csvCell('Totalt (km):'), csvCell(data.totalKm)
+        ].join(';'));
+        lines.push('');
+
+        // Exakta kolumner enligt Skatteverket & användarens Excel-mall
+        lines.push([
+          'Datum',
+          'Förare',
+          'Reg nr',
+          'Starttid',
+          'Stopptid',
+          'Startadress',
+          'Slutadress',
+          'Mätare start (km)',
+          'Mätare slut (km)',
+          'Sträcka (km)',
+          'Syfte / besökt person eller företag',
+          'Typ'
+        ].map(csvCell).join(';'));
+
+        data.filtered.forEach(function (t) {
+          lines.push([
+            t.date,
+            t.driver || settings.driverName,
+            t.regNr || settings.regNr || '',
+            t.startTime,
+            t.stopTime,
+            t.startAddress,
+            t.stopAddress,
+            t.startOdometer,
+            t.stopOdometer,
+            t.distance,
+            t.purpose,
+            t.type
+          ].map(csvCell).join(';'));
+        });
+
+        const csvContent = '\uFEFF' + lines.join('\r\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+
+        const safeDriver = settings.driverName.replace(/\s+/g, '_');
+        const suffix = data.filterVal === 'ALL' ? 'Alla_' + getTodayDateStr() : data.filterVal;
+        const filename = 'Korjournal_' + safeDriver + '_' + suffix + '.csv';
+
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(function () {
+          URL.revokeObjectURL(url);
+        }, 1000);
+
+        showToast('Excel-fil för ' + data.periodLabel + ' nedladdad!');
+      }
+
+      // =========================================================================
+      // UTSKRIFT / SPARA SOM PDF FÖR VALD MÅNAD
+      // =========================================================================
+      function printSelectedMonth() {
+        const data = getFilteredMonthData();
+        if (!data.count) {
+          showToast('Det finns inga resor att skriva ut för vald månad.', true);
+          return;
+        }
+
+        document.getElementById('print-title').textContent = 'Körjournal – ' + data.periodLabel;
+        const regPart = settings.regNr ? ' • Reg.nr: ' + settings.regNr.toUpperCase() : '';
+        document.getElementById('print-meta').textContent = 'Förare: ' + settings.driverName + regPart;
+
+        document.getElementById('print-summary-count').textContent = 'Antal resor: ' + data.count + ' st';
+        document.getElementById('print-summary-tjanst').textContent = 'Tjänst: ' + data.tjanstKm + ' km';
+        document.getElementById('print-summary-privat').textContent = 'Privat: ' + data.privatKm + ' km';
+        document.getElementById('print-summary-total').textContent = 'Totalt: ' + data.totalKm + ' km';
+        document.getElementById('print-footer-date').textContent = 'Utskriven: ' + getTodayDateStr() + ' kl. ' + getCurrentTimeStr();
+
+        const tbody = document.getElementById('print-table-body');
+        tbody.innerHTML = data.filtered.map(function (t) {
+          return '<tr>' +
+            '<td>' + escapeHtml(t.date) + '</td>' +
+            '<td>' + escapeHtml(t.startTime) + '</td>' +
+            '<td>' + escapeHtml(t.stopTime) + '</td>' +
+            '<td>' + escapeHtml(t.startAddress) + '</td>' +
+            '<td>' + escapeHtml(t.stopAddress) + '</td>' +
+            '<td>' + Number(t.startOdometer).toLocaleString('sv-SE') + '</td>' +
+            '<td>' + Number(t.stopOdometer).toLocaleString('sv-SE') + '</td>' +
+            '<td><strong>' + t.distance + ' km</strong></td>' +
+            '<td>' + escapeHtml(t.purpose) + '</td>' +
+            '<td>' + escapeHtml(t.type) + '</td>' +
+          '</tr>';
+        }).join('');
+
+        window.print();
+      }
+
+      // =========================================================================
+      // FLIKBYTE & MODALER
+      // =========================================================================
+      function switchTab(tabName) {
+        const driveSec = document.getElementById('tab-drive');
+        const histSec = document.getElementById('tab-history');
+        const navDrive = document.getElementById('nav-drive');
+        const navHist = document.getElementById('nav-history');
+
+        if (tabName === 'history') {
+          driveSec.classList.add('hidden');
+          histSec.classList.remove('hidden');
+          navHist.className = 'py-3 px-4 flex flex-col items-center justify-center gap-1 text-emerald-700 font-bold text-xs border-t-2 border-emerald-600 transition';
+          navDrive.className = 'py-3 px-4 flex flex-col items-center justify-center gap-1 text-slate-500 font-semibold text-xs border-t-2 border-transparent transition';
+          renderHistoryView();
+        } else {
+          histSec.classList.add('hidden');
+          driveSec.classList.remove('hidden');
+          navDrive.className = 'py-3 px-4 flex flex-col items-center justify-center gap-1 text-emerald-700 font-bold text-xs border-t-2 border-emerald-600 transition';
+          navHist.className = 'py-3 px-4 flex flex-col items-center justify-center gap-1 text-slate-500 font-semibold text-xs border-t-2 border-transparent transition';
+          renderDriveView();
+        }
+      }
+
+      function openManualModal(tripToEdit) {
+        const modal = document.getElementById('manual-modal');
+        const titleEl = document.getElementById('manual-modal-title');
+        const editIdEl = document.getElementById('manual-edit-id');
+
+        if (tripToEdit) {
+          titleEl.textContent = 'Redigera resa';
+          editIdEl.value = tripToEdit.id;
+          manualType = tripToEdit.type || 'Tjänst';
+          document.getElementById('manual-date').value = tripToEdit.date;
+          document.getElementById('manual-start-time').value = tripToEdit.startTime;
+          document.getElementById('manual-stop-time').value = tripToEdit.stopTime;
+          document.getElementById('manual-start-addr').value = tripToEdit.startAddress;
+          document.getElementById('manual-stop-addr').value = tripToEdit.stopAddress;
+          document.getElementById('manual-start-odo').value = tripToEdit.startOdometer;
+          document.getElementById('manual-stop-odo').value = tripToEdit.stopOdometer;
+          document.getElementById('manual-purpose').value = tripToEdit.purpose;
+        } else {
+          titleEl.textContent = 'Logga resa i efterhand';
+          editIdEl.value = '';
+          manualType = 'Tjänst';
+          document.getElementById('manual-date').value = getTodayDateStr();
+          document.getElementById('manual-start-time').value = getCurrentTimeStr();
+          document.getElementById('manual-stop-time').value = getCurrentTimeStr();
+          document.getElementById('manual-start-addr').value = '';
+          document.getElementById('manual-stop-addr').value = '';
+          document.getElementById('manual-start-odo').value = getLatestOdometer();
+          document.getElementById('manual-stop-odo').value = '';
+          document.getElementById('manual-purpose').value = '';
+        }
+
+        updateTypeButtons('manual', manualType);
+        modal.classList.remove('hidden');
+      }
+
+      function closeManualModal() {
+        document.getElementById('manual-modal').classList.add('hidden');
+      }
+
+      function openSettingsModal() {
+        document.getElementById('set-driver').value = settings.driverName;
+        document.getElementById('set-home').value = settings.homeAddress;
+        document.getElementById('set-regnr').value = settings.regNr || '';
+        document.getElementById('set-sheet-url').value = settings.sheetUrl || '';
+        document.getElementById('settings-modal').classList.remove('hidden');
+      }
+
+      function closeSettingsModal() {
+        document.getElementById('settings-modal').classList.add('hidden');
+      }
+
+      // =========================================================================
+      // INITIERING & HÄNDELSELYSSNARE
+      // =========================================================================
+      document.addEventListener('DOMContentLoaded', function () {
+        loadState();
+        updateHeaderAndHomeButtons();
+        renderDriveView();
+        populateMonthFilter();
+
+        // Hämta senaste resor och mätarställning i bakgrunden om Google Sheet är kopplat
+        if ((settings.sheetUrl || '').trim()) {
+          syncFromGoogleSheet(true);
+        }
+
+        // Navigering
+        document.getElementById('nav-drive').addEventListener('click', function () {
+          switchTab('drive');
+        });
+        document.getElementById('nav-history').addEventListener('click', function () {
+          switchTab('history');
+        });
+        document.getElementById('btn-goto-history').addEventListener('click', function () {
+          switchTab('history');
+        });
+
+        // Snabbhantering av Google Sheets-länk och manuell synk på startsidan
+        const quickCloudForm = document.getElementById('quick-cloud-form');
+        const quickCloudInput = document.getElementById('quick-cloud-input');
+        document.getElementById('btn-toggle-cloud-url').addEventListener('click', function () {
+          const isHidden = quickCloudForm.classList.contains('hidden');
+          if (isHidden) {
+            quickCloudInput.value = settings.sheetUrl || '';
+            quickCloudForm.classList.remove('hidden');
+            quickCloudInput.focus();
+          } else {
+            quickCloudForm.classList.add('hidden');
+          }
+        });
+        quickCloudForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          settings.sheetUrl = quickCloudInput.value.trim();
+          saveSettings();
+          updateHeaderAndHomeButtons();
+          quickCloudForm.classList.add('hidden');
+          if (settings.sheetUrl) {
+            showToast('Google Sheet-länk sparad! Synkar...');
+            syncFromGoogleSheet(false);
+          } else {
+            showToast('Google Sheet-länk borttagen.');
+          }
+        });
+        document.getElementById('btn-sync-sheet').addEventListener('click', function () {
+          syncFromGoogleSheet(false);
+        });
+
+        // Snabbredigering av registreringsnummer på första sidan
+        const quickRegForm = document.getElementById('quick-reg-form');
+        const quickRegInput = document.getElementById('quick-reg-input');
+        document.getElementById('btn-toggle-quick-reg').addEventListener('click', function () {
+          const isHidden = quickRegForm.classList.contains('hidden');
+          if (isHidden) {
+            quickRegInput.value = settings.regNr || '';
+            quickRegForm.classList.remove('hidden');
+            quickRegInput.focus();
+          } else {
+            quickRegForm.classList.add('hidden');
+          }
+        });
+        document.getElementById('btn-cancel-quick-reg').addEventListener('click', function () {
+          quickRegForm.classList.add('hidden');
+        });
+        quickRegForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          const newReg = quickRegInput.value.trim().toUpperCase();
+          settings.regNr = newReg;
+          if (activeTrip) {
+            activeTrip.regNr = newReg;
+            saveActiveTrip();
+          }
+          saveSettings();
+          updateHeaderAndHomeButtons();
+          renderDriveView();
+          quickRegForm.classList.add('hidden');
+          showToast(newReg ? 'Registreringsnummer ' + newReg + ' sparat!' : 'Registreringsnummer rensat.');
+        });
+
+        // Typ-knappar i Starta resa
+        document.getElementById('start-type-tjanst').addEventListener('click', function () {
+          startType = 'Tjänst';
+          updateTypeButtons('start', startType);
+        });
+        document.getElementById('start-type-privat').addEventListener('click', function () {
+          startType = 'Privat';
+          updateTypeButtons('start', startType);
+        });
+
+        // Snabbval hem & GPS i Starta resa
+        document.getElementById('btn-start-home').addEventListener('click', function () {
+          document.getElementById('start-address').value = settings.homeAddress;
+        });
+        document.getElementById('btn-start-gps').addEventListener('click', function () {
+          fetchGpsAddress('start-address', 'start-gps-label', 'start-gps-status');
+        });
+
+        // Formulär: Starta resa
+        document.getElementById('start-trip-form').addEventListener('submit', function (e) {
+          e.preventDefault();
+          const dateVal = document.getElementById('start-date').value;
+          const timeVal = document.getElementById('start-time').value;
+          const odoVal = Number(document.getElementById('start-odometer').value);
+          const addrVal = document.getElementById('start-address').value.trim();
+
+          if (!dateVal || !timeVal || isNaN(odoVal) || !addrVal) {
+            showToast('Fyll i datum, tid, mätarställning och startadress.', true);
+            return;
+          }
+
+          activeTrip = {
+            id: 'trip_' + Date.now(),
+            date: dateVal,
+            startTime: timeVal,
+            startOdometer: odoVal,
+            startAddress: addrVal,
+            regNr: settings.regNr || '',
+            type: startType
+          };
+          saveActiveTrip();
+
+          document.getElementById('stop-time').value = getCurrentTimeStr();
+          document.getElementById('stop-odometer').value = '';
+          document.getElementById('stop-address').value = '';
+          document.getElementById('stop-purpose').value = '';
+          document.getElementById('stop-gps-status').classList.add('hidden');
+
+          renderDriveView();
+          showToast('Resa startad! Kör försiktigt.');
+        });
+
+        // Typ-knappar i Avsluta resa
+        document.getElementById('stop-type-tjanst').addEventListener('click', function () {
+          stopType = 'Tjänst';
+          updateTypeButtons('stop', stopType);
+        });
+        document.getElementById('stop-type-privat').addEventListener('click', function () {
+          stopType = 'Privat';
+          updateTypeButtons('stop', stopType);
+        });
+
+        // Live-beräkning av sträcka vid inmatning av slutmätare
+        document.getElementById('stop-odometer').addEventListener('input', updateLiveDistance);
+
+        // Snabbval hem & GPS i Avsluta resa
+        document.getElementById('btn-stop-home').addEventListener('click', function () {
+          document.getElementById('stop-address').value = settings.homeAddress;
+        });
+        document.getElementById('btn-stop-gps').addEventListener('click', function () {
+          fetchGpsAddress('stop-address', 'stop-gps-label', 'stop-gps-status');
+        });
+
+        // Avbryt pågående resa
+        document.getElementById('btn-cancel-active').addEventListener('click', function () {
+          activeTrip = null;
+          saveActiveTrip();
+          document.getElementById('start-date').value = getTodayDateStr();
+          document.getElementById('start-time').value = getCurrentTimeStr();
+          document.getElementById('start-address').value = '';
+          renderDriveView();
+          showToast('Pågående resa avbruten.');
+        });
+
+        // Formulär: Avsluta & spara resa
+        document.getElementById('stop-trip-form').addEventListener('submit', function (e) {
+          e.preventDefault();
+          if (!activeTrip) return;
+
+          const stopTimeVal = document.getElementById('stop-time').value;
+          const stopOdoVal = Number(document.getElementById('stop-odometer').value);
+          const stopAddrVal = document.getElementById('stop-address').value.trim();
+          const purposeVal = document.getElementById('stop-purpose').value.trim();
+
+          if (isNaN(stopOdoVal) || stopOdoVal < activeTrip.startOdometer) {
+            showToast('Slutmätarställningen måste vara minst ' + activeTrip.startOdometer + ' km.', true);
+            return;
+          }
+
+          const distance = Math.round((stopOdoVal - activeTrip.startOdometer) * 10) / 10;
+
+          const completedTrip = {
+            id: activeTrip.id,
+            date: activeTrip.date,
+            driver: settings.driverName,
+            regNr: activeTrip.regNr || settings.regNr || '',
+            startTime: activeTrip.startTime,
+            stopTime: stopTimeVal,
+            startAddress: activeTrip.startAddress,
+            stopAddress: stopAddrVal,
+            startOdometer: activeTrip.startOdometer,
+            stopOdometer: stopOdoVal,
+            distance: distance,
+            purpose: purposeVal,
+            type: stopType
+          };
+
+          trips.push(completedTrip);
+          saveTrips();
+
+          activeTrip = null;
+          saveActiveTrip();
+
+          // Förbered nästa resa med senaste mätarställning
+          document.getElementById('start-date').value = getTodayDateStr();
+          document.getElementById('start-time').value = getCurrentTimeStr();
+          document.getElementById('start-odometer').value = completedTrip.stopOdometer;
+          document.getElementById('start-address').value = completedTrip.stopAddress;
+          document.getElementById('start-gps-status').classList.add('hidden');
+
+          renderDriveView();
+          populateMonthFilter();
+
+          if ((settings.sheetUrl || '').trim()) {
+            sendTripToGoogleSheet(completedTrip).then(function (ok) {
+              if (ok) {
+                showToast('Resa sparad (' + distance + ' km) & skickad till Google Sheet!');
+              } else {
+                showToast('Resa sparad lokalt (' + distance + ' km), men molnsynk misslyckades.', true);
+              }
+            });
+          } else {
+            showToast('Resa sparad lokalt (' + distance + ' km)!');
+          }
+        });
+
+        // Månadsfilter, Excel-export & Utskrift/PDF
+        document.getElementById('month-filter').addEventListener('change', renderHistoryView);
+        document.getElementById('history-filter-type').dispatchEvent(new Event('change'));
+        ['history-filter-type','history-day','history-from','history-to','history-week'].forEach(function (id) {
+          document.getElementById(id).addEventListener('change', function () {
+            const mode = document.getElementById('history-filter-type').value;
+            ['month','day','range','week'].forEach(function (name) {
+              document.getElementById('history-' + name + '-controls').classList.toggle('hidden', mode !== name);
+            });
+            renderHistoryView();
+          });
+        });
+        document.getElementById('btn-export-month').addEventListener('click', exportSelectedMonthExcel);
+        document.getElementById('btn-print-month').addEventListener('click', printSelectedMonth);
+
+        // Redigera / radera resor i listan (event delegation)
+        document.getElementById('full-trips-list').addEventListener('click', function (e) {
+          const btn = e.target.closest('button[data-action]');
+          if (!btn) return;
+          const action = btn.getAttribute('data-action');
+          const id = btn.getAttribute('data-id');
+
+          if (action === 'delete') {
+            pendingDeleteId = id;
+            renderHistoryView();
+          } else if (action === 'cancel-delete') {
+            pendingDeleteId = null;
+            renderHistoryView();
+          } else if (action === 'confirm-delete') {
+            createSafetyBackup('Före radering');
+            trips = trips.filter(function (t) { return t.id !== id; });
+            pendingDeleteId = null;
+            saveTrips();
+            renderHistoryView();
+            renderDriveView();
+            showToast('Resan har raderats.');
+          } else if (action === 'edit') {
+            createSafetyBackup('Före redigering');
+            const found = trips.find(function (t) { return t.id === id; });
+            if (found) openManualModal(found);
+          }
+        });
+
+        // Manuell resa-modal
+        document.getElementById('btn-open-manual-top').addEventListener('click', function () {
+          openManualModal(null);
+        });
+        document.getElementById('btn-open-manual-history').addEventListener('click', function () {
+          openManualModal(null);
+        });
+        document.getElementById('btn-close-manual').addEventListener('click', closeManualModal);
+
+        document.getElementById('manual-type-tjanst').addEventListener('click', function () {
+          manualType = 'Tjänst';
+          updateTypeButtons('manual', manualType);
+        });
+        document.getElementById('manual-type-privat').addEventListener('click', function () {
+          manualType = 'Privat';
+          updateTypeButtons('manual', manualType);
+        });
+        document.getElementById('btn-manual-start-home').addEventListener('click', function () {
+          document.getElementById('manual-start-addr').value = settings.homeAddress;
+        });
+        document.getElementById('btn-manual-stop-home').addEventListener('click', function () {
+          document.getElementById('manual-stop-addr').value = settings.homeAddress;
+        });
+
+        document.getElementById('manual-trip-form').addEventListener('submit', function (e) {
+          e.preventDefault();
+          const editId = document.getElementById('manual-edit-id').value;
+          const dateVal = document.getElementById('manual-date').value;
+          const startTimeVal = document.getElementById('manual-start-time').value;
+          const stopTimeVal = document.getElementById('manual-stop-time').value;
+          const startAddrVal = document.getElementById('manual-start-addr').value.trim();
+          const stopAddrVal = document.getElementById('manual-stop-addr').value.trim();
+          const startOdoVal = Number(document.getElementById('manual-start-odo').value);
+          const stopOdoVal = Number(document.getElementById('manual-stop-odo').value);
+          const purposeVal = document.getElementById('manual-purpose').value.trim();
+
+          if (isNaN(startOdoVal) || isNaN(stopOdoVal) || stopOdoVal < startOdoVal) {
+            showToast('Slutmätare måste vara större än eller lika med startmätare.', true);
+            return;
+          }
+
+          const distance = Math.round((stopOdoVal - startOdoVal) * 10) / 10;
+
+          if (editId) {
+            trips = trips.map(function (t) {
+              if (t.id === editId) {
+                return Object.assign({}, t, {
+                  date: dateVal,
+                  startTime: startTimeVal,
+                  stopTime: stopTimeVal,
+                  startAddress: startAddrVal,
+                  stopAddress: stopAddrVal,
+                  startOdometer: startOdoVal,
+                  stopOdometer: stopOdoVal,
+                  distance: distance,
+                  purpose: purposeVal,
+                  type: manualType
+                });
+              }
+              return t;
+            });
+            showToast('Resan uppdaterad!');
+          } else {
+            const newManualTrip = {
+              id: 'trip_' + Date.now(),
+              date: dateVal,
+              driver: settings.driverName,
+              regNr: settings.regNr || '',
+              startTime: startTimeVal,
+              stopTime: stopTimeVal,
+              startAddress: startAddrVal,
+              stopAddress: stopAddrVal,
+              startOdometer: startOdoVal,
+              stopOdometer: stopOdoVal,
+              distance: distance,
+              purpose: purposeVal,
+              type: manualType
+            };
+            trips.push(newManualTrip);
+            if ((settings.sheetUrl || '').trim()) {
+              sendTripToGoogleSheet(newManualTrip);
+              showToast('Resa sparad (' + distance + ' km) & skickad till Google Sheet!');
+            } else {
+              showToast('Resa sparad (' + distance + ' km)!');
+            }
+          }
+
+          saveTrips();
+          closeManualModal();
+          renderDriveView();
+          renderHistoryView();
+        });
+
+        // Inställningar-modal
+        document.getElementById('btn-open-settings').addEventListener('click', openSettingsModal);
+        document.getElementById('btn-close-settings').addEventListener('click', closeSettingsModal);
+        document.getElementById('btn-download-backup').addEventListener('click', downloadSafetyBackup);
+        document.getElementById('btn-restore-backup').addEventListener('click', function () {
+          document.getElementById('backup-file-input').click();
+        });
+        document.getElementById('backup-file-input').addEventListener('change', function (e) {
+          const file = e.target.files && e.target.files[0];
+          if (file) restoreSafetyBackup(file);
+          e.target.value = '';
+        });
+        document.getElementById('settings-form').addEventListener('submit', function (e) {
+          e.preventDefault();
+          const newDriver = document.getElementById('set-driver').value.trim();
+          const newHome = document.getElementById('set-home').value.trim();
+          const newReg = document.getElementById('set-regnr').value.trim().toUpperCase();
+          const newSheetUrl = document.getElementById('set-sheet-url').value.trim();
+
+          if (newDriver) settings.driverName = newDriver;
+          if (newHome) settings.homeAddress = newHome;
+          settings.regNr = newReg;
+          settings.sheetUrl = newSheetUrl;
+          if (activeTrip) {
+            activeTrip.regNr = newReg;
+            saveActiveTrip();
+          }
+
+          saveSettings();
+          updateHeaderAndHomeButtons();
+          renderDriveView();
+          closeSettingsModal();
+          showToast('Inställningar sparade!');
+          if (newSheetUrl) {
+            syncFromGoogleSheet(false);
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
