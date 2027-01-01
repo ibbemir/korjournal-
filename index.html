@@ -929,19 +929,32 @@
         }
       }
 
+      // Använd alltid svensk lokal tid, oberoende av webbläsarens tidszon.
+      function getSwedishDateTimeParts() {
+        const parts = new Intl.DateTimeFormat('sv-SE', {
+          timeZone: 'Europe/Stockholm',
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit',
+          hourCycle: 'h23'
+        }).formatToParts(new Date());
+        const values = {};
+        parts.forEach(function (part) {
+          if (part.type !== 'literal') values[part.type] = part.value;
+        });
+        return values;
+      }
+
       function getTodayDateStr() {
-        const now = new Date();
-        const y = now.getFullYear();
-        const m = String(now.getMonth() + 1).padStart(2, '0');
-        const d = String(now.getDate()).padStart(2, '0');
-        return y + '-' + m + '-' + d;
+        const parts = getSwedishDateTimeParts();
+        return parts.year + '-' + parts.month + '-' + parts.day;
       }
 
       function getCurrentTimeStr() {
-        const now = new Date();
-        const hh = String(now.getHours()).padStart(2, '0');
-        const mm = String(now.getMinutes()).padStart(2, '0');
-        return hh + ':' + mm;
+        const parts = getSwedishDateTimeParts();
+        return parts.hour + ':' + parts.minute;
       }
 
       function getLatestOdometer() {
@@ -1882,8 +1895,10 @@
         // Formulär: Starta resa
         document.getElementById('start-trip-form').addEventListener('submit', function (e) {
           e.preventDefault();
-          const dateVal = document.getElementById('start-date').value;
-          const timeVal = document.getElementById('start-time').value;
+          const dateVal = getTodayDateStr();
+          const timeVal = getCurrentTimeStr();
+          document.getElementById('start-date').value = dateVal;
+          document.getElementById('start-time').value = timeVal;
           const odoVal = Number(document.getElementById('start-odometer').value);
           const addrVal = document.getElementById('start-address').value.trim();
 
