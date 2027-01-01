@@ -385,8 +385,19 @@
           <!-- Syfte / besökt kund eller person -->
           <div>
             <label for="stop-purpose" class="block text-xs font-semibold text-slate-600 mb-1">Syfte / besökt kund eller person</label>
-            <input type="text" id="stop-purpose" placeholder="t.ex. Kundbesök AB / Privat ärende" required
+            <div id="stop-purpose-quick" class="flex flex-wrap gap-1.5 mb-2">
+              <button type="button" data-purpose-choice="Service" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold">Service</button>
+              <button type="button" data-purpose-choice="Installation" class="px-2.5 py-1.5 rounded-lg bg-slate-100 border border-slate-200 text-slate-700 text-xs font-semibold">Installation</button>
+              <button type="button" data-purpose-choice="Felsökning" class="px-2.5 py-1.5 rounded-lg bg-slate-100 border border-slate-200 text-slate-700 text-xs font-semibold">Felsökning</button>
+              <button type="button" data-purpose-choice="Kundbesök" class="px-2.5 py-1.5 rounded-lg bg-slate-100 border border-slate-200 text-slate-700 text-xs font-semibold">Kundbesök</button>
+              <button type="button" data-purpose-choice="Materialhämtning" class="px-2.5 py-1.5 rounded-lg bg-slate-100 border border-slate-200 text-slate-700 text-xs font-semibold">Materialhämtning</button>
+              <button type="button" data-purpose-choice="Möte" class="px-2.5 py-1.5 rounded-lg bg-slate-100 border border-slate-200 text-slate-700 text-xs font-semibold">Möte</button>
+              <button type="button" data-purpose-choice="Utbildning" class="px-2.5 py-1.5 rounded-lg bg-slate-100 border border-slate-200 text-slate-700 text-xs font-semibold">Utbildning</button>
+              <button type="button" data-purpose-choice="Övrigt" class="px-2.5 py-1.5 rounded-lg bg-slate-100 border border-slate-200 text-slate-700 text-xs font-semibold">Övrigt</button>
+            </div>
+            <input type="text" id="stop-purpose" placeholder="Välj snabbval eller skriv eget syfte" required
               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm font-medium focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none" />
+            <p class="text-[11px] text-slate-500 mt-1">Du kan alltid ändra texten eller skriva ett eget syfte.</p>
           </div>
 
           <button type="submit"
@@ -631,8 +642,19 @@
 
         <div>
           <label for="manual-purpose" class="block text-xs font-semibold text-slate-600 mb-1">Syfte / besökt kund eller person</label>
-          <input type="text" id="manual-purpose" required placeholder="t.ex. Kundmöte / Privat ärende"
+          <div id="manual-purpose-quick" class="flex flex-wrap gap-1.5 mb-2">
+            <button type="button" data-purpose-choice="Service" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold">Service</button>
+            <button type="button" data-purpose-choice="Installation" class="px-2.5 py-1.5 rounded-lg bg-slate-100 border border-slate-200 text-slate-700 text-xs font-semibold">Installation</button>
+            <button type="button" data-purpose-choice="Felsökning" class="px-2.5 py-1.5 rounded-lg bg-slate-100 border border-slate-200 text-slate-700 text-xs font-semibold">Felsökning</button>
+            <button type="button" data-purpose-choice="Kundbesök" class="px-2.5 py-1.5 rounded-lg bg-slate-100 border border-slate-200 text-slate-700 text-xs font-semibold">Kundbesök</button>
+            <button type="button" data-purpose-choice="Materialhämtning" class="px-2.5 py-1.5 rounded-lg bg-slate-100 border border-slate-200 text-slate-700 text-xs font-semibold">Materialhämtning</button>
+            <button type="button" data-purpose-choice="Möte" class="px-2.5 py-1.5 rounded-lg bg-slate-100 border border-slate-200 text-slate-700 text-xs font-semibold">Möte</button>
+            <button type="button" data-purpose-choice="Utbildning" class="px-2.5 py-1.5 rounded-lg bg-slate-100 border border-slate-200 text-slate-700 text-xs font-semibold">Utbildning</button>
+            <button type="button" data-purpose-choice="Övrigt" class="px-2.5 py-1.5 rounded-lg bg-slate-100 border border-slate-200 text-slate-700 text-xs font-semibold">Övrigt</button>
+          </div>
+          <input type="text" id="manual-purpose" required placeholder="Välj snabbval eller skriv eget syfte"
             class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-sm outline-none focus:border-emerald-500" />
+          <p class="text-[11px] text-slate-500 mt-1">Du kan alltid ändra texten eller skriva ett eget syfte.</p>
         </div>
 
         <button type="submit"
@@ -963,6 +985,21 @@
           toast.classList.remove('opacity-100');
           toast.classList.add('opacity-0');
         }, 3200);
+      }
+
+      function attachPurposeQuickSelect(containerId, inputId) {
+        const container = document.getElementById(containerId);
+        const input = document.getElementById(inputId);
+        if (!container || !input) return;
+
+        container.addEventListener('click', function (e) {
+          const button = e.target.closest('button[data-purpose-choice]');
+          if (!button) return;
+
+          input.value = button.getAttribute('data-purpose-choice') || '';
+          input.focus();
+          input.setSelectionRange(input.value.length, input.value.length);
+        });
       }
 
       function updateTypeButtons(prefix, selectedType) {
@@ -1820,6 +1857,10 @@
           showToast(newReg ? 'Registreringsnummer ' + newReg + ' sparat!' : 'Registreringsnummer rensat.');
         });
 
+        // Snabbval för syfte – textfältet är fortfarande fritt redigerbart.
+        attachPurposeQuickSelect('stop-purpose-quick', 'stop-purpose');
+        attachPurposeQuickSelect('manual-purpose-quick', 'manual-purpose');
+
         // Typ-knappar i Starta resa
         document.getElementById('start-type-tjanst').addEventListener('click', function () {
           startType = 'Tjänst';
@@ -1851,10 +1892,12 @@
             return;
           }
 
+          const suggestedStopTime = getCurrentTimeStr();
           activeTrip = {
             id: 'trip_' + Date.now(),
             date: dateVal,
             startTime: timeVal,
+            stopTimeSuggestedAtStart: suggestedStopTime,
             startOdometer: odoVal,
             startAddress: addrVal,
             regNr: settings.regNr || '',
@@ -1862,7 +1905,7 @@
           };
           saveActiveTrip();
 
-          document.getElementById('stop-time').value = getCurrentTimeStr();
+          document.getElementById('stop-time').value = suggestedStopTime;
           document.getElementById('stop-odometer').value = '';
           document.getElementById('stop-address').value = '';
           document.getElementById('stop-purpose').value = '';
@@ -1909,7 +1952,13 @@
           e.preventDefault();
           if (!activeTrip) return;
 
-          const stopTimeVal = document.getElementById('stop-time').value;
+          const stopTimeInput = document.getElementById('stop-time');
+          let stopTimeVal = stopTimeInput.value;
+          const suggestedStopTime = activeTrip.stopTimeSuggestedAtStart || activeTrip.startTime;
+          if (!stopTimeVal || stopTimeVal === suggestedStopTime) {
+            stopTimeVal = getCurrentTimeStr();
+            stopTimeInput.value = stopTimeVal;
+          }
           const stopOdoVal = Number(document.getElementById('stop-odometer').value);
           const stopAddrVal = document.getElementById('stop-address').value.trim();
           const purposeVal = document.getElementById('stop-purpose').value.trim();
